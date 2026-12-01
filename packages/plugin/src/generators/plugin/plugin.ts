@@ -1,6 +1,7 @@
 import {
   addDependenciesToPackageJson,
   detectPackageManager,
+  ensurePackage,
   formatFiles,
   generateFiles,
   GeneratorCallback,
@@ -13,7 +14,6 @@ import {
   updateProjectConfiguration,
 } from '@nx/devkit';
 import { acknowledgeBuildScripts } from '@nx/devkit/internal';
-import { addPropertyToJestConfig, findJestConfig } from '@nx/jest';
 import {
   libraryGenerator as jsLibraryGenerator,
   addTsLibDependencies,
@@ -131,9 +131,9 @@ export async function pluginGeneratorInternal(host: Tree, schema: Schema) {
     tasks.push(addTsLibDependencies(host));
   }
 
-  // @nx/plugin depends on @nx/jest, so jest-resolve is installed even without a
-  // jest setup. It depends on unrs-resolver and, from jest 30.5.0, on a
-  // jest-haste-map that depends on @parcel/watcher. Neither build is needed:
+  // When @nx/jest is added below, it installs jest-resolve, which depends on
+  // unrs-resolver and, from jest 30.5.0, on a jest-haste-map that depends on
+  // @parcel/watcher. Neither build is needed:
   // the binding has a fallback and the watcher ships prebuilt.
   acknowledgeBuildScripts(host, detectPackageManager(host.root), {
     '@parcel/watcher': false,
@@ -169,6 +169,9 @@ export async function pluginGeneratorInternal(host: Tree, schema: Schema) {
 
   if (options.unitTestRunner === 'jest') {
     // addFiles removes src/lib and its spec, so a fresh plugin has no tests yet.
+    const { addPropertyToJestConfig, findJestConfig } = ensurePackage<
+      typeof import('@nx/jest')
+    >('@nx/jest', nxVersion);
     const jestConfig = findJestConfig(host, options.projectRoot);
     if (jestConfig) {
       addPropertyToJestConfig(host, jestConfig, 'passWithNoTests', true);

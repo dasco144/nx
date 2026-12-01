@@ -17,5 +17,5 @@
       ]
     }
   },
-  "implicitDependencies": ["vitest"]
+  "implicitDependencies": ["vitest", "jest"]
 }

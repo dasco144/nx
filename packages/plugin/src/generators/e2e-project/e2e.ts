@@ -23,11 +23,6 @@ import {
   type ProjectConfiguration,
 } from '@nx/devkit';
 import type { LinterType } from '@nx/js';
-import {
-  addPropertyToJestConfig,
-  configurationGenerator,
-  findJestConfig,
-} from '@nx/jest';
 import { getRelativePathToRootTsConfig, setupVerdaccio } from '@nx/js';
 import {
   addLintingToProject,
@@ -150,6 +145,9 @@ async function addJest(host: Tree, options: NormalizedSchema) {
     projectConfiguration.targets = {};
     addProjectConfiguration(host, options.projectName, projectConfiguration);
   }
+
+  const { addPropertyToJestConfig, configurationGenerator, findJestConfig } =
+    ensurePackage<typeof import('@nx/jest')>('@nx/jest', nxVersion);
 
   const jestTask = await configurationGenerator(host, {
     project: options.projectName,

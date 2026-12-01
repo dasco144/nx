@@ -37,7 +37,6 @@
   "dependencies": {
     "tslib": "catalog:typescript",
     "@nx/devkit": "workspace:*",
-    "@nx/jest": "workspace:*",
     "@nx/js": "workspace:*",
     "@nx/eslint": "workspace:*"
   },
@@ -45,9 +44,13 @@
     "nx": "workspace:*"
   },
   "peerDependencies": {
+    "@nx/jest": "workspace:*",
     "@nx/vitest": "workspace:*"
   },
   "peerDependenciesMeta": {
+    "@nx/jest": {
+      "optional": true
+    },
     "@nx/vitest": {
       "optional": true
     }

@@ -1,6 +1,7 @@
 import {
   addDependenciesToPackageJson,
   detectPackageManager,
+  ensurePackage,
   formatFiles,
   generateFiles,
   GeneratorCallback,
@@ -22,7 +23,6 @@ import {
   isUsingTsSolutionSetup,
   tsLibVersion,
 } from '@nx/js/internal';
-import { addPropertyToJestConfig, findJestConfig } from '@nx/jest';
 import { join } from 'path';
 import { hasGenerator } from '../../utils/has-generator';
 import { generatorGenerator } from '../generator/generator';
@@ -128,6 +128,9 @@ async function createCliPackage(
 
   if (options.unitTestRunner === 'jest') {
     // src and its spec are removed above, so the package has no tests yet.
+    const { addPropertyToJestConfig, findJestConfig } = ensurePackage<
+      typeof import('@nx/jest')
+    >('@nx/jest', nxVersion);
     const jestConfig = findJestConfig(host, options.projectRoot);
     if (jestConfig) {
       addPropertyToJestConfig(host, jestConfig, 'passWithNoTests', true);
